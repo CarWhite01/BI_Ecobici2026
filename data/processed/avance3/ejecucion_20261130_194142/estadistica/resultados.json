@@ -1,0 +1,132 @@
+{
+  "viajes": 1480725,
+  "m1_estaciones": {
+    "estaciones": 676,
+    "max": {
+      "estacion": "271-272",
+      "viajes": 11189,
+      "porcentaje": 0.756,
+      "porcentaje_acumulado": 0.76,
+      "media_diaria": 360.94,
+      "desv_est_diaria": 187.4
+    },
+    "min": {
+      "estacion": "665",
+      "viajes": 256,
+      "porcentaje": 0.017,
+      "porcentaje_acumulado": 100.0,
+      "media_diaria": 8.26,
+      "desv_est_diaria": 4.25
+    },
+    "razon_max_min": 43.7,
+    "pct_10pct_estaciones": 23.79,
+    "n_10pct": 68,
+    "mediana_media_diaria": 61.5,
+    "menos_usadas": [
+      "687",
+      "662",
+      "666",
+      "664",
+      "665"
+    ]
+  },
+  "m2_tiempo": {
+    "pct_16_19": 27.32,
+    "viajes_16_19": 404472,
+    "hora_max": {
+      "hora": 8.0,
+      "viajes": 117503.0,
+      "porcentaje": 7.94
+    },
+    "pct_8h": 7.94,
+    "lun_vie": 1197289,
+    "pct_lun_vie": 80.86,
+    "sab_dom": 283436,
+    "pct_sab_dom": 19.14
+  },
+  "m3_rutas": {
+    "rutas_distintas": 197050,
+    "top5": [
+      {
+        "estacion_retiro": "621",
+        "estacion_arribo": "618",
+        "viajes": "811",
+        "porcentaje": "0.0548"
+      },
+      {
+        "estacion_retiro": "548",
+        "estacion_arribo": "498",
+        "viajes": "605",
+        "porcentaje": "0.0409"
+      },
+      {
+        "estacion_retiro": "618",
+        "estacion_arribo": "621",
+        "viajes": "598",
+        "porcentaje": "0.0404"
+      },
+      {
+        "estacion_retiro": "494",
+        "estacion_arribo": "486",
+        "viajes": "595",
+        "porcentaje": "0.0402"
+      },
+      {
+        "estacion_retiro": "495",
+        "estacion_arribo": "499",
+        "viajes": "575",
+        "porcentaje": "0.0388"
+      }
+    ],
+    "pct_top100": 2.26,
+    "mediana_viajes_por_ruta": 3.0
+  },
+  "m4_edad": {
+    "hora_pico_por_grupo": {
+      "18-29": 17,
+      "30-44": 8,
+      "45-59": 8,
+      "60+": 14
+    },
+    "pct_en_hora_pico": {
+      "18-29": 7.9,
+      "30-44": 8.22,
+      "45-59": 8.19,
+      "60+": 8.99
+    },
+    "viajes_por_grupo": {
+      "18-29": 504343,
+      "30-44": 743588,
+      "45-59": 197024,
+      "60+": 35770
+    }
+  },
+  "m5_duracion": {
+    "media": 14.44,
+    "mediana": 11.67,
+    "desv_est": 9.78,
+    "p10": 4.52,
+    "q1": 7.03,
+    "q3": 19.38,
+    "p90": 29.03,
+    "ric": 12.35,
+    "limite_1_5_ric": 37.91,
+    "atipicos_1_5_ric": 48370
+  },
+  "m5_por_tipo_dia": {
+    "lunes a viernes": {
+      "mean": 14.04,
+      "50%": 11.45,
+      "std": 9.33,
+      "25%": 6.95,
+      "75%": 18.83
+    },
+    "sábado y domingo": {
+      "mean": 16.1,
+      "50%": 12.72,
+      "std": 11.34,
+      "25%": 7.42,
+      "75%": 22.07
+    }
+  }
+}

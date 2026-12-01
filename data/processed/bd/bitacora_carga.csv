@@ -1,0 +1,29 @@
+fecha_hora,etapa,archivo,filas,resultado,observaciones
+2026-12-01 00:59:16,stg,viajes_listos_2026_01.csv.gz,1508573,OK,
+2026-12-01 01:09:39,nucleo.estacion,viajes_listos_2026_01.csv.gz,676,OK,estaciones nuevas
+2026-12-01 01:16:55,nucleo.viaje,viajes_listos_2026_01.csv.gz,1508573,OK,"stg=1,508,573 nucleo=1,508,573 · 1266 s"
+2026-12-01 01:22:10,stg,viajes_listos_2026_02.csv.gz,1510813,OK,
+2026-12-01 01:22:44,nucleo.estacion,viajes_listos_2026_02.csv.gz,0,OK,estaciones nuevas
+2026-12-01 01:25:59,nucleo.viaje,viajes_listos_2026_02.csv.gz,1510813,OK,"stg=1,510,813 nucleo=1,510,813 · 538 s"
+2026-12-01 01:32:46,stg,viajes_listos_2026_03.csv.gz,1633437,OK,
+2026-12-01 01:33:45,nucleo.estacion,viajes_listos_2026_03.csv.gz,1,OK,estaciones nuevas
+2026-12-01 01:37:13,nucleo.viaje,viajes_listos_2026_03.csv.gz,1633437,OK,"stg=1,633,437 nucleo=1,633,437 · 672 s"
+2026-12-01 01:44:07,stg,viajes_listos_2026_04.csv.gz,1573667,OK,
+2026-12-01 01:44:53,nucleo.estacion,viajes_listos_2026_04.csv.gz,0,OK,estaciones nuevas
+2026-12-01 01:48:40,nucleo.viaje,viajes_listos_2026_04.csv.gz,1573667,OK,"stg=1,573,667 nucleo=1,573,667 · 687 s"
+2026-12-01 01:54:43,stg,viajes_listos_2026_05.csv.gz,1595467,OK,
+2026-12-01 01:55:33,nucleo.estacion,viajes_listos_2026_05.csv.gz,0,OK,estaciones nuevas
+2026-12-01 01:58:59,nucleo.viaje,viajes_listos_2026_05.csv.gz,1595467,OK,"stg=1,595,467 nucleo=1,595,467 · 618 s"
+2026-12-01 02:05:50,stg,viajes_listos_2026_06.csv.gz,1472901,OK,
+2026-12-01 02:07:55,nucleo.estacion,viajes_listos_2026_06.csv.gz,0,OK,estaciones nuevas
+2026-12-01 02:11:13,nucleo.viaje,viajes_listos_2026_06.csv.gz,1472901,OK,"stg=1,472,901 nucleo=1,472,901 · 734 s"
+2026-12-01 02:16:44,stg,viajes_listos_2026_07.csv.gz,1475789,OK,
+2026-12-01 02:18:51,nucleo.estacion,viajes_listos_2026_07.csv.gz,0,OK,estaciones nuevas
+2026-12-01 02:21:15,nucleo.viaje,viajes_listos_2026_07.csv.gz,1475789,OK,"stg=1,475,789 nucleo=1,475,789 · 601 s"
+2026-12-01 02:28:19,stg,viajes_listos_2026_08.csv.gz,1455320,OK,
+2026-12-01 02:29:14,nucleo.estacion,viajes_listos_2026_08.csv.gz,0,OK,estaciones nuevas
+2026-12-01 02:34:22,nucleo.viaje,viajes_listos_2026_08.csv.gz,1455320,OK,"stg=1,455,320 nucleo=1,455,320 · 787 s"
+2026-12-01 02:40:17,stg,viajes_listos_2026_09.csv.gz,1480725,OK,
+2026-12-01 02:41:25,nucleo.estacion,viajes_listos_2026_09.csv.gz,0,OK,estaciones nuevas
+2026-12-01 02:45:48,nucleo.viaje,viajes_listos_2026_09.csv.gz,1480725,OK,"stg=1,480,725 nucleo=1,480,725 · 686 s"
+2026-12-01 02:53:44,resumen,nucleo,13706692,OK,"9 meses · 677 estaciones · 13,706,692 cargados en esta corrida"

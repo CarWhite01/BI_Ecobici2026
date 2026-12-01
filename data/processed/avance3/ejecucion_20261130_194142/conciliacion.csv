@@ -1,0 +1,3 @@
+mes,leidos,repetidas,excluidos,conservados,pct_conservado,excl_arrival_outside_period,excl_temporary_stations,excl_workshop_bikes,excl_missing_age,excl_minor_users,excl_over_99_users,excl_short_trip,excl_long_trip_weekday,excl_long_trip_weekend,huella_listos
+2026_09,1498934,0,18209,1480725,98.79,0,0,0,29,867,0,215,12051,5047,fa7b7581ace41ab62da902fdfe885d5c28c145b5dd60d16fcdbee3f3e418d8fe
+total,1498934,0,18209,1480725,98.79,0,0,0,29,867,0,215,12051,5047,

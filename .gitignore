@@ -1,0 +1,13 @@
+# Salidas pesadas del ETL (se regeneran con python src/etl_ecobici.py)
+data/processed/avance3/**/*.csv.gz
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+
+# Windows / Office
+Thumbs.db
+desktop.ini
+~$*
