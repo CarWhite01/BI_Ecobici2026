@@ -31,13 +31,17 @@ ARCHIVO_REGLAS = RAIZ / "scripts" / "cleaning_rules.json"
 DIR_SALIDAS = RAIZ / "data" / "processed" / "avance3"
 DIR_BITACORA = RAIZ / "bitacora"
 
+#sirve para vaidar que el aarchivo venga completo 
 COLUMNAS = [
     "Genero_Usuario", "Edad_Usuario", "Bici", "Ciclo_Estacion_Retiro",
     "Fecha_Retiro", "Hora_Retiro", "Ciclo_EstacionArribo", "Fecha_Arribo", "Hora_Arribo",
 ]
+#conesto panta jala las fechas horarios
 FORMATO_FECHA = "%d/%m/%Y %H:%M:%S"
+#nombres cortos de las columnas que se van a usar en el proceso 
 CAMPOS = {"genero": "Genero_Usuario", "edad": "edad", "duracion_min": "duracion_min"}
 DIAS = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
+#nuestra division de edades que vamos a utilizarn pregunta 3
 GRUPOS_EDAD = [(18, 30, "18-29"), (30, 45, "30-44"), (45, 60, "45-59"), (60, 100, "60+")]
 RESPONSABLES = {
     "extraer": "Edson Joel Carrera Ávila",
@@ -52,10 +56,14 @@ RESPONSABLES = {
     "reproducibilidad": "Carlos Josafat Fragoso Palma",
 }
 
-bitacora = []
+bitacora = [] #lista donde guarda los renglones de la bitacora
 ARCHIVO_ACTUAL = {"nombre": ""}
 
-
+#nota 11 
+# anotar() es la bitácora automática
+#cada paso del ETL registra filas antes y después
+# quién lo hizo y qué regla aplicó. Al final se guarda en bitacora.csv y 
+# con eso hacemos la conciliación.
 def anotar(paso, antes, despues, detalle, regla="", resultado="Correcto", observaciones=""):
     """Adaptación de anotar() de la Nota 11 con responsable, regla, resultado y observaciones."""
     bitacora.append({
@@ -73,6 +81,9 @@ def anotar(paso, antes, despues, detalle, regla="", resultado="Correcto", observ
 
 
 # ---------------------------------------------------------------- extracción
+#Las reglas están en un JSON aparte para no tocar el código. 
+#Esta función las carga y valida que no venga vacío ni traiga reglas que decidimos 
+#quitar en el Avance 3, para no borrar viajes que sí son válidos ejmp los viajes redondos
 def cargar_reglas(archivo):
     with open(archivo, encoding="utf-8") as f:
         reglas = json.load(f)["rules"]
@@ -83,18 +94,21 @@ def cargar_reglas(archivo):
         raise ValueError(f"Reglas retiradas en el avance 3 siguen en el archivo: {sorted(retiradas)}")
     return reglas
 
-
+#extraer_catalogo lee las estaciones oficiales
 def extraer_catalogo(archivo):
+    #abre el JSON de estaciones y lo vuelve datos de Python.
     with open(archivo, encoding="utf-8") as f:
         datos = json.load(f)
     catalogo = pd.json_normalize(datos["data"]["stations"])
+    #se queda solo con 6 columnas id, código corto,
+    # nombre, latitud, longitud y capacidad. El resto se tir
     catalogo = catalogo[["station_id", "short_name", "name", "lat", "lon", "capacity"]]
     catalogo = catalogo.astype({"station_id": "string", "short_name": "string"})
     if catalogo["short_name"].duplicated().any():
         raise ValueError("El catálogo tiene short_name repetidos: la unión dejaría de ser muchos a uno.")
     return catalogo
 
-
+#lee un CSV de viajes un mes todo entra como texto los tipos se ponen en la normalizacion
 def extraer(archivo):
     tabla = pd.read_csv(archivo, dtype="string", keep_default_na=False, na_values=["", "NULL"])
     if list(tabla.columns) != COLUMNAS:
@@ -107,9 +121,16 @@ def periodo_de(archivo):
     if not m:
         raise ValueError(f"{archivo.name}: el nombre no contiene AAAA_MM")
     return int(m.group(1)), int(m.group(2))
-
+#En la extracción validamos la entrada antes de limpiar que el CSV traiga 
+#exactamente las columnas esperadas, que el catálogo no tenga códigos repetidos
+#para que la unión con estaciones no duplique viajes, y que cada archivo diga su mes 
+# en el nombre.
 
 # ----------------------------------------------------------- transformación
+#normalizar() pone cada dato con su tipo correcto. Quita espacios sobrantes, convierte
+#la edad a número y junta fecha + hora en una fecha real. Si alguna fecha no se puede
+#leer, truena. Luego calcula tres columnas nuevas: la duración en minutos
+#(arribo menos retiro), el día de la semana y la hora del retiro que respondes las questions
 def normalizar(tabla):
     r = tabla.copy()
     for col in ["Genero_Usuario", "Ciclo_Estacion_Retiro", "Ciclo_EstacionArribo", "Bici"]:
@@ -127,7 +148,9 @@ def normalizar(tabla):
     r["hora"] = r["fecha_hora_retiro"].dt.hour
     return r
 
-
+#integrar() pega a cada viaje los datos de su estación de retiro y de arribo 
+#nombre, lat, lon, capacidad desde el catálogo. Es un left join muchos a uno, 
+#y al final revisa que no haya cambiado el número de filas osea que no se dupliquen viajes
 def integrar(tabla, catalogo):
     """Left join muchos a uno con el catálogo, una vez por cada extremo del viaje."""
     cat = catalogo.rename(columns={"name": "nombre", "capacity": "capacidad"})
@@ -140,7 +163,9 @@ def integrar(tabla, catalogo):
     r.index = tabla.index
     return r
 
-
+#recibe una regla del JSON y dice qué viajes la rompen True = se excluye.
+#Sabe evaluar varios tipos viaje fuera del mes del archivo, estaciones con cierto 
+#código, campo vacío, igual a, menor que o mayor que ej duración < 1 min
 def condicion(tabla, regla, periodo):
     """Devuelve True en las filas que la regla excluye (misma lógica que scripts/clean_trips.py)."""
     op = regla["operator"]
@@ -169,7 +194,7 @@ def condicion(tabla, regla, periodo):
         mascara = mascara & tabla["dia_semana"].isin(regla["days"])
     return mascara.fillna(False).astype(bool)
 
-
+#recorre todas las reglas en orden le pone por k se excluyeron 
 def aplicar_reglas(tabla, reglas, periodo):
     """Aplica las reglas en orden. Cada una solo cuenta lo que no excluyó una anterior."""
     motivo = pd.Series(pd.NA, index=tabla.index, dtype="string")
@@ -189,6 +214,9 @@ def aplicar_reglas(tabla, reglas, periodo):
     return motivo, pd.DataFrame(controles).astype("int8")
 
 
+#arma la tabla final con las columans que ocupamos revisa que nungun viaje 
+#conservado tenga estación que no esté en el catálogo y ordena por fecha lo warda
+#en lsitos
 def preparar(limpios):
     s = pd.DataFrame({
         "bici": limpios["Bici"],
@@ -212,7 +240,8 @@ def preparar(limpios):
         raise ValueError("Hay viajes conservados sin estación en el catálogo.")
     return s.sort_values(["fecha_hora_retiro", "bici"]).reset_index(drop=True)
 
-
+#usamos una firma si e corre el etl y sale la misima huella el resuiltado es identico
+#esto muestra la reproducibilidad del proceso y que no se modificaron los datos
 def huella(tabla):
     """Huella SHA-256 del contenido, para comparar ejecuciones."""
     valores = pd.util.hash_pandas_object(tabla, index=False).to_numpy()
@@ -220,6 +249,7 @@ def huella(tabla):
 
 
 # ----------------------------------------------------------------- un mes
+#etl completo de un mes llama a todos los anteriores bro en orden y despues a anotar
 def procesar_mes(archivo, catalogo, reglas, carpeta, compactos):
     ARCHIVO_ACTUAL["nombre"] = str(archivo.relative_to(RAIZ))
     periodo = periodo_de(archivo)
@@ -306,6 +336,9 @@ def procesar_mes(archivo, catalogo, reglas, carpeta, compactos):
 
 
 # --------------------------------------------------------- conciliación global
+#Conciliamos a dos niveles, por mes y global. El total cumple leídos = repetidas + excluidos + conservados
+#cada excluido tiene una sola regla y revisamos que no haya viajes duplicados entre meses. 
+#El resultado queda en conciliacion.csv y en la bitácora Esos conservados son los 13,706,692 que después cuadran con PostgreSQL
 def conciliar(filas, compacto, reglas, carpeta):
     ARCHIVO_ACTUAL["nombre"] = "todos los meses"
     tabla = pd.DataFrame(filas)

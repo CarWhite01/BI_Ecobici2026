@@ -1,0 +1,706 @@
+{
+  "compatibilityLevel": 1550,
+  "model": {
+    "culture": "es-MX",
+    "dataAccessOptions": {
+      "legacyRedirects": true,
+      "returnErrorValuesAsNull": true
+    },
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "sourceQueryCulture": "es-MX",
+    "discourageImplicitMeasures": true,
+    "tables": [
+      {
+        "name": "Hecho viaje",
+        "columns": [
+          {
+            "name": "id_fecha",
+            "dataType": "int64",
+            "sourceColumn": "id_fecha",
+            "summarizeBy": "none",
+            "isHidden": true,
+            "lineageTag": "3a07475f-5c46-5208-bc5f-a5e20b8f94c9"
+          },
+          {
+            "name": "id_hora",
+            "dataType": "int64",
+            "sourceColumn": "id_hora",
+            "summarizeBy": "none",
+            "isHidden": true,
+            "lineageTag": "1d95b19d-720e-59de-b2f0-fb9c4d2eb5cd"
+          },
+          {
+            "name": "id_estacion_retiro",
+            "dataType": "int64",
+            "sourceColumn": "id_estacion_retiro",
+            "summarizeBy": "none",
+            "isHidden": true,
+            "lineageTag": "c3a90c7e-2dda-5431-ae89-585414a6f906"
+          },
+          {
+            "name": "id_estacion_arribo",
+            "dataType": "int64",
+            "sourceColumn": "id_estacion_arribo",
+            "summarizeBy": "none",
+            "isHidden": true,
+            "lineageTag": "6f4eafdc-f135-5315-bbc1-30210e8f711a"
+          },
+          {
+            "name": "id_perfil",
+            "dataType": "int64",
+            "sourceColumn": "id_perfil",
+            "summarizeBy": "none",
+            "isHidden": true,
+            "lineageTag": "7d3902f2-a400-538b-9cdc-21c995c9a7ff"
+          },
+          {
+            "name": "bici",
+            "dataType": "string",
+            "sourceColumn": "bici",
+            "summarizeBy": "none",
+            "lineageTag": "ad0f7c00-6f83-566e-b6ae-d2146e17369b"
+          },
+          {
+            "name": "duracion_min",
+            "dataType": "double",
+            "sourceColumn": "duracion_min",
+            "summarizeBy": "none",
+            "formatString": "0.0",
+            "lineageTag": "31c8e7b9-b1b8-5356-b47e-861080c9f867"
+          },
+          {
+            "name": "Ruta",
+            "type": "calculated",
+            "dataType": "string",
+            "isDataTypeInferred": true,
+            "summarizeBy": "none",
+            "expression": "RELATED('Estación retiro'[Código retiro]) & \" → \" & RELATED('Estación arribo'[Código arribo])",
+            "lineageTag": "725dde3d-1dae-537b-85cd-ab6801caa37f"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Hecho viaje",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": "let\n    Origen = PostgreSQL.Database(Servidor, BaseDatos),\n    Tabla = Origen{[Schema=\"bi\",Item=\"hecho_viaje\"]}[Data],\n    Columnas = Table.SelectColumns(Tabla, {\"id_fecha\", \"id_hora\", \"id_estacion_retiro\", \"id_estacion_arribo\", \"id_perfil\", \"bici\", \"duracion_min\"}),\n    Tipos = Table.TransformColumnTypes(Columnas, {{\"id_fecha\", Int64.Type}, {\"id_hora\", Int64.Type}, {\"id_estacion_retiro\", Int64.Type}, {\"id_estacion_arribo\", Int64.Type}, {\"id_perfil\", Int64.Type}, {\"bici\", type text}, {\"duracion_min\", type number}})\nin\n    Tipos"
+            }
+          }
+        ],
+        "lineageTag": "3007c660-6a8e-591a-a376-6995721d610c",
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Table"
+          }
+        ]
+      },
+      {
+        "name": "Fecha",
+        "columns": [
+          {
+            "name": "id_fecha",
+            "dataType": "int64",
+            "sourceColumn": "id_fecha",
+            "summarizeBy": "none",
+            "isHidden": true,
+            "lineageTag": "3c41e5e6-da93-54de-a333-2da2454770d4"
+          },
+          {
+            "name": "fecha",
+            "dataType": "dateTime",
+            "sourceColumn": "fecha",
+            "summarizeBy": "none",
+            "formatString": "dd/mm/yyyy",
+            "isKey": true,
+            "lineageTag": "b9448188-46e5-5451-a999-7ab2be414013"
+          },
+          {
+            "name": "anio",
+            "dataType": "int64",
+            "sourceColumn": "anio",
+            "summarizeBy": "none",
+            "lineageTag": "1ce54ab4-d6b0-5790-81b6-797a2c350457"
+          },
+          {
+            "name": "mes",
+            "dataType": "int64",
+            "sourceColumn": "mes",
+            "summarizeBy": "none",
+            "lineageTag": "0a6e6527-a381-5993-844e-86305401e262"
+          },
+          {
+            "name": "nombre_mes",
+            "dataType": "string",
+            "sourceColumn": "nombre_mes",
+            "summarizeBy": "none",
+            "sortByColumn": "mes",
+            "lineageTag": "1e756063-7178-5355-927b-a84560dff0a1"
+          },
+          {
+            "name": "dia",
+            "dataType": "int64",
+            "sourceColumn": "dia",
+            "summarizeBy": "none",
+            "lineageTag": "194699f3-547e-5c19-a8d6-4ce575533729"
+          },
+          {
+            "name": "dia_semana",
+            "dataType": "int64",
+            "sourceColumn": "dia_semana",
+            "summarizeBy": "none",
+            "lineageTag": "64a0fac3-b902-57da-ba5e-2d742bebb8d2"
+          },
+          {
+            "name": "nombre_dia",
+            "dataType": "string",
+            "sourceColumn": "nombre_dia",
+            "summarizeBy": "none",
+            "sortByColumn": "dia_semana",
+            "lineageTag": "5be6f6c6-47aa-586f-8d43-8a17d75e7fbe"
+          },
+          {
+            "name": "tipo_dia",
+            "dataType": "string",
+            "sourceColumn": "tipo_dia",
+            "summarizeBy": "none",
+            "lineageTag": "e90bcb3e-2ebd-5a36-a21e-66a017506942"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Fecha",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": "let\n    Origen = PostgreSQL.Database(Servidor, BaseDatos),\n    Tabla = Origen{[Schema=\"bi\",Item=\"dim_fecha\"]}[Data],\n    Columnas = Table.SelectColumns(Tabla, {\"id_fecha\", \"fecha\", \"anio\", \"mes\", \"nombre_mes\", \"dia\", \"dia_semana\", \"nombre_dia\", \"tipo_dia\"}),\n    Tipos = Table.TransformColumnTypes(Columnas, {{\"id_fecha\", Int64.Type}, {\"fecha\", type date}, {\"anio\", Int64.Type}, {\"mes\", Int64.Type}, {\"nombre_mes\", type text}, {\"dia\", Int64.Type}, {\"dia_semana\", Int64.Type}, {\"nombre_dia\", type text}, {\"tipo_dia\", type text}})\nin\n    Tipos"
+            }
+          }
+        ],
+        "dataCategory": "Time",
+        "lineageTag": "e3bfeea7-c590-586b-b178-3db47a75c5db",
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Table"
+          }
+        ]
+      },
+      {
+        "name": "Hora",
+        "columns": [
+          {
+            "name": "hora",
+            "dataType": "int64",
+            "sourceColumn": "hora",
+            "summarizeBy": "none",
+            "lineageTag": "1e6d2769-1ac3-5ac0-9d41-4a7144a13298"
+          },
+          {
+            "name": "franja",
+            "dataType": "string",
+            "sourceColumn": "franja",
+            "summarizeBy": "none",
+            "lineageTag": "279d447b-a290-59b9-8982-e89edfb03b06"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Hora",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": "let\n    Origen = PostgreSQL.Database(Servidor, BaseDatos),\n    Tabla = Origen{[Schema=\"bi\",Item=\"dim_hora\"]}[Data],\n    Columnas = Table.SelectColumns(Tabla, {\"id_hora\", \"franja\"}),\n    Tipos = Table.TransformColumnTypes(Columnas, {{\"id_hora\", Int64.Type}, {\"franja\", type text}}),\n    Nombres = Table.RenameColumns(Tipos, {{\"id_hora\", \"hora\"}})\nin\n    Nombres"
+            }
+          }
+        ],
+        "lineageTag": "c9a9c9e7-ab35-52e8-a450-0666b8d88cdd",
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Table"
+          }
+        ]
+      },
+      {
+        "name": "Estación retiro",
+        "columns": [
+          {
+            "name": "id_estacion",
+            "dataType": "int64",
+            "sourceColumn": "id_estacion",
+            "summarizeBy": "none",
+            "isHidden": true,
+            "lineageTag": "fc27b10c-c6d4-5fdf-b714-d1de1b528f13"
+          },
+          {
+            "name": "Código retiro",
+            "dataType": "string",
+            "sourceColumn": "Código retiro",
+            "summarizeBy": "none",
+            "lineageTag": "016727ad-d9e9-5db9-be01-0187125a65da"
+          },
+          {
+            "name": "Nombre retiro",
+            "dataType": "string",
+            "sourceColumn": "Nombre retiro",
+            "summarizeBy": "none",
+            "lineageTag": "a6c17209-181d-591b-883c-703bef8dfded"
+          },
+          {
+            "name": "Latitud retiro",
+            "dataType": "double",
+            "sourceColumn": "Latitud retiro",
+            "summarizeBy": "none",
+            "isHidden": true,
+            "dataCategory": "Latitude",
+            "lineageTag": "14d74c80-0cdf-5ad5-8c98-bf399b766fd2"
+          },
+          {
+            "name": "Longitud retiro",
+            "dataType": "double",
+            "sourceColumn": "Longitud retiro",
+            "summarizeBy": "none",
+            "isHidden": true,
+            "dataCategory": "Longitude",
+            "lineageTag": "24aebaa1-dcf2-582f-ad87-d85c213d9a69"
+          },
+          {
+            "name": "Alcaldía retiro",
+            "dataType": "string",
+            "sourceColumn": "Alcaldía retiro",
+            "summarizeBy": "none",
+            "dataCategory": "County",
+            "lineageTag": "6728b1c1-dc36-50fe-82e0-24276a03a0b9"
+          },
+          {
+            "name": "Colonia retiro",
+            "dataType": "string",
+            "sourceColumn": "Colonia retiro",
+            "summarizeBy": "none",
+            "lineageTag": "602df5fd-386d-50f8-9bcb-90db3cfa39d5"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Estación retiro",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": "let\n    Origen = PostgreSQL.Database(Servidor, BaseDatos),\n    Tabla = Origen{[Schema=\"bi\",Item=\"dim_estacion\"]}[Data],\n    Columnas = Table.SelectColumns(Tabla, {\"id_estacion\", \"codigo\", \"nombre\", \"lat\", \"lon\", \"alcaldia\", \"colonia\"}),\n    Tipos = Table.TransformColumnTypes(Columnas, {{\"id_estacion\", Int64.Type}, {\"codigo\", type text}, {\"nombre\", type text}, {\"lat\", type number}, {\"lon\", type number}, {\"alcaldia\", type text}, {\"colonia\", type text}}),\n    Nombres = Table.RenameColumns(Tipos, {{\"codigo\", \"Código retiro\"}, {\"nombre\", \"Nombre retiro\"}, {\"lat\", \"Latitud retiro\"}, {\"lon\", \"Longitud retiro\"}, {\"alcaldia\", \"Alcaldía retiro\"}, {\"colonia\", \"Colonia retiro\"}})\nin\n    Nombres"
+            }
+          }
+        ],
+        "lineageTag": "179fa406-0761-5b16-ab3f-b8305bd67949",
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Table"
+          }
+        ]
+      },
+      {
+        "name": "Estación arribo",
+        "columns": [
+          {
+            "name": "id_estacion",
+            "dataType": "int64",
+            "sourceColumn": "id_estacion",
+            "summarizeBy": "none",
+            "isHidden": true,
+            "lineageTag": "d8df85a6-a890-5994-afc5-40903398282a"
+          },
+          {
+            "name": "Código arribo",
+            "dataType": "string",
+            "sourceColumn": "Código arribo",
+            "summarizeBy": "none",
+            "lineageTag": "caeb9823-946a-5bde-9c71-75dce26062eb"
+          },
+          {
+            "name": "Nombre arribo",
+            "dataType": "string",
+            "sourceColumn": "Nombre arribo",
+            "summarizeBy": "none",
+            "lineageTag": "f38342c5-5e51-5a03-a7ec-4ec0547ed303"
+          },
+          {
+            "name": "Latitud arribo",
+            "dataType": "double",
+            "sourceColumn": "Latitud arribo",
+            "summarizeBy": "none",
+            "isHidden": true,
+            "dataCategory": "Latitude",
+            "lineageTag": "960802af-4d80-53e7-a227-1311b6c9fecf"
+          },
+          {
+            "name": "Longitud arribo",
+            "dataType": "double",
+            "sourceColumn": "Longitud arribo",
+            "summarizeBy": "none",
+            "isHidden": true,
+            "dataCategory": "Longitude",
+            "lineageTag": "87051e33-4caa-5471-8ecf-ad08a8265887"
+          },
+          {
+            "name": "Alcaldía arribo",
+            "dataType": "string",
+            "sourceColumn": "Alcaldía arribo",
+            "summarizeBy": "none",
+            "dataCategory": "County",
+            "lineageTag": "3bc71acc-a410-5a5a-920b-942c937d0d9a"
+          },
+          {
+            "name": "Colonia arribo",
+            "dataType": "string",
+            "sourceColumn": "Colonia arribo",
+            "summarizeBy": "none",
+            "lineageTag": "ad967cff-a75b-5978-aa5d-783ac5072541"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Estación arribo",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": "let\n    Origen = PostgreSQL.Database(Servidor, BaseDatos),\n    Tabla = Origen{[Schema=\"bi\",Item=\"dim_estacion\"]}[Data],\n    Columnas = Table.SelectColumns(Tabla, {\"id_estacion\", \"codigo\", \"nombre\", \"lat\", \"lon\", \"alcaldia\", \"colonia\"}),\n    Tipos = Table.TransformColumnTypes(Columnas, {{\"id_estacion\", Int64.Type}, {\"codigo\", type text}, {\"nombre\", type text}, {\"lat\", type number}, {\"lon\", type number}, {\"alcaldia\", type text}, {\"colonia\", type text}}),\n    Nombres = Table.RenameColumns(Tipos, {{\"codigo\", \"Código arribo\"}, {\"nombre\", \"Nombre arribo\"}, {\"lat\", \"Latitud arribo\"}, {\"lon\", \"Longitud arribo\"}, {\"alcaldia\", \"Alcaldía arribo\"}, {\"colonia\", \"Colonia arribo\"}})\nin\n    Nombres"
+            }
+          }
+        ],
+        "lineageTag": "0a294c64-e909-53f1-89f9-2a1977e09321",
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Table"
+          }
+        ]
+      },
+      {
+        "name": "Perfil",
+        "columns": [
+          {
+            "name": "id_perfil",
+            "dataType": "int64",
+            "sourceColumn": "id_perfil",
+            "summarizeBy": "none",
+            "isHidden": true,
+            "lineageTag": "6b91c7dd-5b7c-59e0-b51d-b3d0f615fedd"
+          },
+          {
+            "name": "genero",
+            "dataType": "string",
+            "sourceColumn": "genero",
+            "summarizeBy": "none",
+            "lineageTag": "509355a9-86a2-5e5d-9ff6-07d2a5513a49"
+          },
+          {
+            "name": "edad",
+            "dataType": "int64",
+            "sourceColumn": "edad",
+            "summarizeBy": "none",
+            "lineageTag": "bff5c7f9-e270-5b4e-ad29-f15cc9269bab"
+          },
+          {
+            "name": "grupo_edad",
+            "dataType": "string",
+            "sourceColumn": "grupo_edad",
+            "summarizeBy": "none",
+            "lineageTag": "416d0de4-1831-5816-ae93-2f90d1bbaf08"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Perfil",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": "let\n    Origen = PostgreSQL.Database(Servidor, BaseDatos),\n    Tabla = Origen{[Schema=\"bi\",Item=\"dim_perfil\"]}[Data],\n    Columnas = Table.SelectColumns(Tabla, {\"id_perfil\", \"genero\", \"edad\", \"grupo_edad\"}),\n    Tipos = Table.TransformColumnTypes(Columnas, {{\"id_perfil\", Int64.Type}, {\"genero\", type text}, {\"edad\", Int64.Type}, {\"grupo_edad\", type text}})\nin\n    Tipos"
+            }
+          }
+        ],
+        "lineageTag": "ffdc9cf5-c2ad-53a0-9d1d-e5dc6bd69edd",
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Table"
+          }
+        ]
+      },
+      {
+        "name": "_Medidas",
+        "columns": [
+          {
+            "name": "Medidas",
+            "dataType": "string",
+            "sourceColumn": "Medidas",
+            "summarizeBy": "none",
+            "isHidden": true,
+            "lineageTag": "1a6d3fee-e3e5-52a3-9aec-794670ec83dd"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "_Medidas",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": "let\n    Origen = #table(type table [Medidas = text], {})\nin\n    Origen"
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Viajes",
+            "expression": "COUNTROWS('Hecho viaje')",
+            "formatString": "#,0",
+            "displayFolder": "Base",
+            "lineageTag": "1205b1fa-fecf-5bc9-b79c-6b8cd71ebcbb"
+          },
+          {
+            "name": "Días del periodo",
+            "expression": "COUNTROWS(Fecha)",
+            "formatString": "#,0",
+            "displayFolder": "Base",
+            "lineageTag": "8182471c-6a12-515b-af35-0600e53e9ce5"
+          },
+          {
+            "name": "Viajes por día",
+            "expression": "DIVIDE([Viajes], [Días del periodo])",
+            "formatString": "#,0.00",
+            "displayFolder": "Base",
+            "lineageTag": "158942e0-a640-521e-9cd3-3e7646e4c591"
+          },
+          {
+            "name": "% del total",
+            "expression": "DIVIDE([Viajes], CALCULATE([Viajes], ALLSELECTED()))",
+            "formatString": "0.00%",
+            "displayFolder": "Base",
+            "lineageTag": "59e76b17-5b3c-5b0d-aabe-a9dfb09d9072"
+          },
+          {
+            "name": "Bicis distintas",
+            "expression": "DISTINCTCOUNT('Hecho viaje'[bici])",
+            "formatString": "#,0",
+            "displayFolder": "Base",
+            "lineageTag": "4bb65842-a026-5d80-8161-372b85a79b70"
+          },
+          {
+            "name": "Ranking estación",
+            "expression": "IF(\n    HASONEVALUE('Estación retiro'[Código retiro]),\n    RANKX(ALLSELECTED('Estación retiro'), [Viajes], , DESC, DENSE)\n)",
+            "formatString": "#,0",
+            "displayFolder": "Estaciones",
+            "lineageTag": "d3b9d433-8ff8-58cd-9edd-4c5f4afdc405"
+          },
+          {
+            "name": "Estaciones con viajes",
+            "expression": "DISTINCTCOUNT('Hecho viaje'[id_estacion_retiro])",
+            "formatString": "#,0",
+            "displayFolder": "Estaciones",
+            "lineageTag": "caa7d7f8-0475-535e-8d45-f443004ffab5"
+          },
+          {
+            "name": "Viajes promedio por estación",
+            "expression": "AVERAGEX(VALUES('Estación retiro'[Código retiro]), [Viajes])",
+            "formatString": "#,0",
+            "displayFolder": "Estaciones",
+            "lineageTag": "0eeefaba-4154-5742-99fc-d14b4f5f6b99"
+          },
+          {
+            "name": "Latitud",
+            "expression": "AVERAGE('Estación retiro'[Latitud retiro])",
+            "formatString": "0.0000000",
+            "displayFolder": "Estaciones",
+            "lineageTag": "21ad41e1-50d0-598f-b9b7-854e7fd6fc06"
+          },
+          {
+            "name": "Longitud",
+            "expression": "AVERAGE('Estación retiro'[Longitud retiro])",
+            "formatString": "0.0000000",
+            "displayFolder": "Estaciones",
+            "lineageTag": "e5202b80-47e1-5117-bda0-57974964dc8d"
+          },
+          {
+            "name": "Viajes fin de semana",
+            "expression": "CALCULATE([Viajes], Fecha[tipo_dia] = \"Fin de semana\")",
+            "formatString": "#,0",
+            "displayFolder": "Cuándo",
+            "lineageTag": "9e4bfecd-3679-5019-8e25-2456b3fec57b"
+          },
+          {
+            "name": "% fin de semana",
+            "expression": "DIVIDE([Viajes fin de semana], [Viajes])",
+            "formatString": "0.00%",
+            "displayFolder": "Cuándo",
+            "lineageTag": "6cd4bb40-6bcd-5af0-a2a4-3b7ea54fa605"
+          },
+          {
+            "name": "Viajes hora pico tarde",
+            "expression": "CALCULATE([Viajes], Hora[hora] >= 16 && Hora[hora] <= 19)",
+            "formatString": "#,0",
+            "displayFolder": "Cuándo",
+            "lineageTag": "8b3f1249-f229-5021-b6ad-9b5269bdec4b"
+          },
+          {
+            "name": "% hora pico tarde",
+            "expression": "DIVIDE([Viajes hora pico tarde], [Viajes])",
+            "formatString": "0.00%",
+            "displayFolder": "Cuándo",
+            "lineageTag": "3398de07-9012-5ee4-b0af-a735a45f4b68"
+          },
+          {
+            "name": "Rutas distintas",
+            "expression": "DISTINCTCOUNT('Hecho viaje'[Ruta])",
+            "formatString": "#,0",
+            "displayFolder": "Rutas",
+            "lineageTag": "40229f8f-df69-5b95-9f30-0cd455a19f1d"
+          },
+          {
+            "name": "Rutas con un solo viaje",
+            "expression": "COUNTROWS(FILTER(VALUES('Hecho viaje'[Ruta]), [Viajes] = 1))",
+            "formatString": "#,0",
+            "displayFolder": "Rutas",
+            "lineageTag": "ec27c2a8-b3b2-5077-9e44-501ca5efba0b"
+          },
+          {
+            "name": "Duración media (min)",
+            "expression": "AVERAGE('Hecho viaje'[duracion_min])",
+            "formatString": "#,0.00",
+            "displayFolder": "Duración y usuarios",
+            "lineageTag": "8f2b1175-7aa7-5a3e-8c0d-bb96e2e43489"
+          },
+          {
+            "name": "Duración mediana (min)",
+            "expression": "MEDIAN('Hecho viaje'[duracion_min])",
+            "formatString": "#,0.00",
+            "displayFolder": "Duración y usuarios",
+            "lineageTag": "0b3a35c1-005c-5349-a8fe-3feadc246b85"
+          },
+          {
+            "name": "Duración P90 (min)",
+            "expression": "PERCENTILE.INC('Hecho viaje'[duracion_min], 0.90)",
+            "formatString": "#,0.00",
+            "displayFolder": "Duración y usuarios",
+            "lineageTag": "a86c2edd-ab62-57da-8a2c-cb37024a7610"
+          },
+          {
+            "name": "Duración desv. est. (min)",
+            "expression": "STDEV.S('Hecho viaje'[duracion_min])",
+            "formatString": "#,0.00",
+            "displayFolder": "Duración y usuarios",
+            "lineageTag": "700a7f7e-b4e0-51c4-ad41-c0522b22844b"
+          },
+          {
+            "name": "CV duración",
+            "expression": "DIVIDE([Duración desv. est. (min)], [Duración media (min)])",
+            "formatString": "0.00%",
+            "displayFolder": "Duración y usuarios",
+            "lineageTag": "0f7add75-27fc-5a17-abbd-9c4ea9cc2128"
+          },
+          {
+            "name": "Edad promedio",
+            "expression": "AVERAGEX('Hecho viaje', RELATED(Perfil[edad]))",
+            "formatString": "#,0.0",
+            "displayFolder": "Duración y usuarios",
+            "lineageTag": "00b9a0f8-54d9-5f7f-a52b-1485365648f6"
+          },
+          {
+            "name": "% viajes de mujeres",
+            "expression": "DIVIDE(CALCULATE([Viajes], Perfil[genero] = \"F\"), [Viajes])",
+            "formatString": "0.00%",
+            "displayFolder": "Duración y usuarios",
+            "lineageTag": "86be82fa-a822-5a03-afa9-4629f4524d91"
+          },
+          {
+            "name": "% dentro del grupo",
+            "expression": "DIVIDE([Viajes], CALCULATE([Viajes], ALLSELECTED(Hora)))",
+            "formatString": "0.00%",
+            "displayFolder": "Duración y usuarios",
+            "lineageTag": "668f3409-dd77-5c33-9585-2b0df8983548"
+          }
+        ],
+        "lineageTag": "fc4b10b0-312a-59ea-9ef0-67e4fec08c22",
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Table"
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "name": "5974ba03-8575-5995-8f37-95a817bd2575",
+        "fromTable": "Hecho viaje",
+        "fromColumn": "id_fecha",
+        "toTable": "Fecha",
+        "toColumn": "id_fecha"
+      },
+      {
+        "name": "2072c787-8485-5c33-9228-7523be1915cc",
+        "fromTable": "Hecho viaje",
+        "fromColumn": "id_hora",
+        "toTable": "Hora",
+        "toColumn": "hora"
+      },
+      {
+        "name": "0dde67ca-e53d-59bb-9012-25c8b6d73ad0",
+        "fromTable": "Hecho viaje",
+        "fromColumn": "id_perfil",
+        "toTable": "Perfil",
+        "toColumn": "id_perfil"
+      },
+      {
+        "name": "395c522f-cee0-5904-9ae4-831ac993ac9f",
+        "fromTable": "Hecho viaje",
+        "fromColumn": "id_estacion_retiro",
+        "toTable": "Estación retiro",
+        "toColumn": "id_estacion"
+      },
+      {
+        "name": "1085ca69-bee0-5d4a-8a65-bb49691bb1e6",
+        "fromTable": "Hecho viaje",
+        "fromColumn": "id_estacion_arribo",
+        "toTable": "Estación arribo",
+        "toColumn": "id_estacion"
+      }
+    ],
+    "expressions": [
+      {
+        "name": "Servidor",
+        "kind": "m",
+        "expression": "\"localhost\" meta [IsParameterQuery=true, Type=\"Text\", IsParameterQueryRequired=true]",
+        "lineageTag": "93c77790-4c0c-5a4d-8704-85c3f63a8912",
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Text"
+          }
+        ]
+      },
+      {
+        "name": "BaseDatos",
+        "kind": "m",
+        "expression": "\"ecobici_bi\" meta [IsParameterQuery=true, Type=\"Text\", IsParameterQueryRequired=true]",
+        "lineageTag": "ca1d1f3a-752c-5e7c-90e1-6f18c869b8cf",
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Text"
+          }
+        ]
+      }
+    ],
+    "annotations": [
+      {
+        "name": "PBI_QueryOrder",
+        "value": "[\"Servidor\", \"BaseDatos\", \"Hecho viaje\", \"Fecha\", \"Hora\", \"Estación retiro\", \"Estación arribo\", \"Perfil\", \"_Medidas\"]"
+      },
+      {
+        "name": "__PBI_TimeIntelligenceEnabled",
+        "value": "0"
+      }
+    ]
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.4.0/schema.json",
+  "name": "9195cca978d51ae9c52b",
+  "position": {
+    "x": 784,
+    "y": 592,
+    "z": 10000,
+    "width": 236,
+    "height": 96,
+    "tabOrder": 10000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "% hora pico tarde"
+                }
+              },
+              "queryRef": "_Medidas.% hora pico tarde",
+              "nativeQueryRef": "% hora pico tarde"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

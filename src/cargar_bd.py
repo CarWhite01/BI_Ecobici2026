@@ -9,7 +9,7 @@ Qué hace, mes por mes (para no llenar la RAM):
   5. Comprueba que filas en stg = filas insertadas en nucleo, y lo anota en la bitácora.
 Si un mes ya está en nucleo.viaje, se lo salta (se puede correr otra vez sin duplicar).
 
-Antes: correr sql/01_crear_estructura.sql en la base ecobici_bi.
+Antes d correr sql/01_crear_estructura.sql en la base ecobici_bi.
 Instalar:  pip install "psycopg[binary]"
 Correr (desde la carpeta del proyecto):  python src/cargar_bd.py
 La contraseña de postgres se pide en pantalla, o se toma de la variable PGPASSWORD.

@@ -1,0 +1,16 @@
+Dashboard Power BI · Ecobici CDMX (Los Campechanos)
+
+1. Descomprime esta carpe (no abras el archivo desde dentro del zip).
+2. Abre Ecobici_Dashboard.pbip con Power BI Desktop (con PostgreSQL encendido).
+3. Clic en Inicio > Actualizar. Cuando pida credenciales elige "Base de datos",
+   usuario postgres y tu contraseña. Si avisa de cifrado, acepta sin cifrar.
+   La carga de 13.7 millones de viajes tarda unos minutos.
+4. Para quedarte con un solo archivo: Archivo > Guardar como > .pbix
+
+Si tu servidor no es localhost:5432 o la base no se llama ecobici_bi:
+Inicio > Transformar datos > Editar parámetros (Servidor, BaseDatos).
+
+Si Power BI dice que el formato PBIR/PBIP no está habilitado:
+Archivo > Opciones > Características en versión preliminar > activa
+"Power BI Project (.pbip)" y "Store reports using enhanced metadata format (PBIR)",
+reinicia Power BI y vuelve a abrir el .pbip.

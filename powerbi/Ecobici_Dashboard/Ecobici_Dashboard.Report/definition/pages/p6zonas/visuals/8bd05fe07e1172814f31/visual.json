@@ -1,0 +1,67 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.4.0/schema.json",
+  "name": "8bd05fe07e1172814f31",
+  "position": {
+    "x": 544,
+    "y": 334,
+    "z": 7000,
+    "width": 720,
+    "height": 354,
+    "tabOrder": 7000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Hallazgos (Nota 13: resultado → hallazgo → interpretación → recomendación)",
+                    "textStyle": {
+                      "fontWeight": "bold",
+                      "fontSize": "12pt"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "1. Concentración: el 10 % de las estaciones (68 de 677) concentra el 23.73 % de los viajes; la más usada (271-272, 93,101) tiene 37.5 veces los viajes de la menos usada (665, 2,483). Recomendación: priorizar esas 68 estaciones para estudiar redistribución y capacidad."
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "2. Horario: 28.47 % de los viajes ocurre de 16 a 19 h y el pico es a las 18 h (7.98 %). El 79.76 % es entre semana. Interpretación: uso ligado a traslados laborales. Recomendación: reforzar rebalanceo antes de la tarde."
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "3. Rutas: hay 338,165 rutas distintas; la mediana es 10 viajes por ruta y la más usada (621 → 618) tiene 6,055. Recomendación: estudiar los corredores top como prioridad de infraestructura."
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Limitaciones: no hay ID de usuario (se cuentan viajes, no personas). La alcaldía y colonia de cada estación están vacías en la BD: hay que llenarlas (o unir datos de INEGI) para hablar de características demográficas. Asociación no implica causa.",
+                    "textStyle": {
+                      "color": "#A4262C"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

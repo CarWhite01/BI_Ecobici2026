@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.4.0/schema.json",
+  "name": "7c5d92f5f1e1ce19d2a0",
+  "position": {
+    "x": 1024,
+    "y": 86,
+    "z": 9000,
+    "width": 240,
+    "height": 110,
+    "tabOrder": 9000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "% fin de semana"
+                }
+              },
+              "queryRef": "_Medidas.% fin de semana",
+              "nativeQueryRef": "% fin de semana"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

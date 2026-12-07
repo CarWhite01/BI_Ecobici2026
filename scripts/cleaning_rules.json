@@ -68,7 +68,7 @@
         5,
         6
       ],
-      "description": "Excluir viajes mayores de 60 minutos de viernes a domingo."
+      "description": "Excluir viajes mayores de 60 minutos de fines de semana."
     }
   ]
 }
