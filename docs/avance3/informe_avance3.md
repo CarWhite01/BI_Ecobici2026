@@ -29,7 +29,6 @@ Este informe no repite el perfilamiento del avance 2: indica dónde está cada e
 | El notebook procesaba solo septiembre. | Un solo proceso recorre los 9 meses. | `conciliacion.csv` |
 | Los viajes no se unían con el catálogo (el catálogo filtrado no tenía `short_name`). | Los viajes se integran con el catálogo por código de estación; la salida trae nombre y coordenadas. | Paso `integrar_catalogo` |
 | La bitácora era manual. | `anotar()` genera `bitacora.csv` en cada ejecución. | `bitacora/bitacora.csv` |
-| Retroalimentación de la profesora sobre el avance 2 | [COMPLETAR con la observación recibida y la acción tomada] | `bitacora/bitacora_equipo.md` |
 
 **Por qué se retiraron dos reglas.** Entre las dos explicaban el 85 % de lo excluido (788,289 viajes, 5.7 % del total), pero ninguna marca un error de los datos:
 

@@ -1,6 +1,6 @@
 Dashboard Power BI · Ecobici CDMX (Los Campechanos)
 
-1. Descomprime esta carpe (no abras el archivo desde dentro del zip).
+1. Si bajaste el repositorio en zip, descomprímelo primero (no abras el archivo desde dentro del zip).
 2. Abre Ecobici_Dashboard.pbip con Power BI Desktop (con PostgreSQL encendido).
 3. Clic en Inicio > Actualizar. Cuando pida credenciales elige "Base de datos",
    usuario postgres y tu contraseña. Si avisa de cifrado, acepta sin cifrar.

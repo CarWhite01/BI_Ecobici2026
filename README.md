@@ -1,290 +1,180 @@
-# BI_Ecobici2026 · Patrones de uso y comportamiento territorial de Ecobici CDMX
+# BI_Ecobici2026 · Uso de Ecobici CDMX por estación, horario, ruta y perfil
 
-**Equipo LOS CAMPECHANOS** · Inteligencia de Negocios, semestre 2026-2 · UACM
+**Equipo Los Campechanos** · Inteligencia de Negocios, semestre 2026-2 · UACM
 Carlos Josafat Fragoso Palma · Edson Joel Carrera Ávila · Francisco Javier García Rojas
 
-**Pregunta de negocio:** ¿Cómo varía el uso de Ecobici entre las estaciones y zonas donde opera el sistema, y qué características presentan los lugares con mayor y menor utilización? La información está pensada para la Dirección de Movilidad Sostenible de SEMOVI.
+Este README es el documento principal del entregable final. Explica el problema, cómo se llega desde los datos abiertos hasta el informe de Power BI, qué indicadores se usan, cómo se validaron, qué encontramos y qué límites tiene.
 
-Este README explica, paso a paso, cómo ejecutar el ETL del Avance 3 (`src/etl_ecobici.py`), qué genera y cómo comprobar que los conteos cuadran.
+## 1. Problema, usuario y decisión
 
----
+| Elemento | Descripción |
+|---|---|
+| Problema | Ecobici tiene 677 estaciones, pero el uso no es parejo: hay estaciones, horarios y rutas muy cargados y otros casi sin viajes. Sin medirlo, la operación (rebalanceo, mantenimiento, expansión) se planea a ciegas. |
+| Usuario del informe | Dirección de Movilidad Sostenible de SEMOVI, área que planea la operación y crecimiento de Ecobici. |
+| Decisión que apoya | Dónde y cuándo reforzar la operación: qué estaciones y rutas priorizar y en qué horarios. |
+| Fuente | 9 archivos mensuales de viajes de datos abiertos de Ecobici (enero a septiembre de 2026) y el catálogo GBFS `station_information` (677 estaciones). |
+| Alcance | 13,706,692 viajes válidos de 13,877,978 recibidos (98.77 %). Retiros del 31 de diciembre de 2025 al 30 de septiembre de 2026. |
 
-## Qué hace el script en una sola ejecución
+## 2. Preguntas del proyecto
 
-1. **Extraer:** lee las reglas, el catálogo de estaciones y cada archivo mensual de viajes.
-2. **Retirar repetidas:** quita filas exactamente iguales.
-3. **Normalizar:** convierte fechas y horas, calcula la duración en minutos y la edad numérica.
-4. **Integrar:** une cada viaje con el catálogo GBFS por `short_name` (una vez para la estación de retiro y otra para la de arribo). Es un left join muchos a uno, así que el número de filas no cambia.
-5. **Aplicar las 9 reglas** de `scripts/cleaning_rules.json`, en orden. Cada viaje queda excluido por la primera regla que cumple.
-6. **Preparar:** agrega a los viajes conservados las variables de análisis (hora, día, tipo de día, grupo de edad, ruta y banderas).
-7. **Guardar:** escribe listos, excluidos, repetidas y controles, y la huella SHA-256 de cada mes.
-8. **Conciliar:** comprueba por mes y en total que leídos = repetidas + excluidos + conservados.
-9. **Estadística descriptiva:** estaciones, hora y día, rutas, edad por hora y duración, con tablas y gráficas.
-10. **Bitácora:** cada paso queda registrado con `anotar()` en `bitacora.csv`.
+- **Principal:** ¿Cómo varía el uso de Ecobici entre las estaciones y zonas donde actualmente opera el sistema, y qué características demográficas y territoriales presentan los lugares con mayor y menor utilización?
+- **Secundaria 1:** ¿Qué estaciones concentran más y menos viajes y cómo varía su uso por día, hora y periodo?
+- **Secundaria 2:** ¿Qué rutas tienen mayor y menor afluencia?
+- **Secundaria 3:** ¿Qué patrones resultan de mayor interés para los diferentes tipos de usuario del sistema Ecobici?
 
----
+La parte "territorial y demográfica" de la pregunta principal sólo se puede contestar en parte: los datos no traen la alcaldía ni la colonia de cada estación y no hay datos de población por zona. Por eso la zona se analiza con el mapa de coordenadas y el perfil con género y edad de quien viaja (ver limitaciones).
 
-## Paso 1. Requisitos
-
-- **Python 3.10 o superior.** Para revisar tu versión usa `python --version`. En algunas computadoras el comando es `python3`.
-- **RAM:** con los 9 meses se recomiendan 16 GB. Si tu equipo tiene menos, procesa un mes a la vez (ver el paso 4).
-- **Espacio en disco:** unos 900 MB para los datos crudos y unos 700 MB por cada ejecución completa.
-
-## Paso 2. Instalar las librerías
-
-Abre una terminal en la carpeta raíz del repositorio (donde está este README) y ejecuta:
-
-```bash
-pip install -r requirements.txt
-```
-
-Esto instala `pandas`, `numpy` y `matplotlib`.
-
-**Opcional:** si quieres que las librerías queden aparte del resto de tu computadora, crea primero un entorno virtual.
-
-```bash
-python -m venv .venv
-# Windows:
-.venv\Scripts\activate
-# macOS o Linux:
-source .venv/bin/activate
-pip install -r requirements.txt
-```
-
-## Paso 3. Colocar los datos
-
-El script busca los archivos en estas rutas, siempre relativas a la raíz del repositorio:
+## 3. Recorrido de los datos
 
 ```
-BI_Ecobici2026/
-├── data/
-│   └── raw/
-│       ├── trips/
-│       │   ├── viajes_ecobici_2026_01.csv
-│       │   ├── viajes_ecobici_2026_02.csv
-│       │   └── ... hasta viajes_ecobici_2026_09.csv
-│       └── stations/
-│           └── station_information.json
-├── scripts/
-│   └── cleaning_rules.json
-└── src/
-    └── etl_ecobici.py
+data/raw/trips/*.csv  ->  src/etl_ecobici.py  ->  viajes_listos_2026_MM.csv.gz
+                                                      |
+                                               src/cargar_bd.py
+                                                      |
+                          PostgreSQL ecobici_bi:  stg  ->  nucleo  ->  bi (estrella)
+                                                                         |
+                                                       Power BI: powerbi/Ecobici_Dashboard
 ```
 
-| Archivo | De dónde sale | Qué debe cumplir |
-|---|---|---|
-| `data/raw/trips/viajes_ecobici_2026_MM.csv` | Portal de datos abiertos de Ecobici: https://ecobici.cdmx.gob.mx/datos-abiertos/ | El nombre debe ser `viajes_ecobici_AAAA_MM.csv`, por ejemplo `viajes_ecobici_2026_09.csv`. El script solo lee los archivos con ese nombre. Debe tener exactamente estas 9 columnas: `Genero_Usuario, Edad_Usuario, Bici, Ciclo_Estacion_Retiro, Fecha_Retiro, Hora_Retiro, Ciclo_EstacionArribo, Fecha_Arribo, Hora_Arribo`. Las fechas van como `dd/mm/aaaa` y las horas como `hh:mm:ss`. |
-| `data/raw/stations/station_information.json` | API GBFS de Ecobici, recurso `station_information` | Debe incluir `data.stations` con `short_name` único. Usamos la versión del 8 de noviembre de 2026, con 677 estaciones. |
-| `scripts/cleaning_rules.json` | Ya viene en el repositorio | Las 9 reglas, en el orden en que se aplican. |
-
-Los archivos de `data/raw/` no se modifican: el script solo los lee.
-
-## Paso 4. Ejecutar
-
-Todos los comandos se ejecutan **desde la raíz del repositorio**.
-
-### a) Prueba rápida con un solo mes (recomendado la primera vez)
-
-```bash
-python src/etl_ecobici.py --meses 09
-```
-
-Tarda alrededor de 1 minuto. Sirve para comprobar que todo está bien instalado antes de procesar el año completo.
-
-### b) Ejecución completa (enero a septiembre)
-
-```bash
-python src/etl_ecobici.py
-```
-
-Tarda alrededor de 7 minutos.
-
-### c) Varios meses específicos
-
-```bash
-python src/etl_ecobici.py --meses 01 02 03
-```
-
-### d) Solo la limpieza, sin la estadística ni las gráficas
-
-```bash
-python src/etl_ecobici.py --sin_estadistica
-```
-
-### e) Comprobar reproducibilidad contra una ejecución anterior
-
-```bash
-python src/etl_ecobici.py --comparar_con data/processed/avance3/ejecucion_20261123_053034
-```
-
-Cambia el nombre de la carpeta por el de tu ejecución anterior. El script compara la huella SHA-256 de los viajes listos de cada mes con la de esa ejecución.
-
-### Resumen de opciones
-
-| Opción | Qué hace | Ejemplo |
-|---|---|---|
-| *(ninguna)* | Procesa todos los archivos de `data/raw/trips/` | `python src/etl_ecobici.py` |
-| `--meses MM [MM ...]` | Procesa solo esos meses | `--meses 09` |
-| `--reglas RUTA` | Usa otro archivo de reglas, por ejemplo para probar un umbral | `--reglas scripts/reglas_prueba.json` |
-| `--comparar_con CARPETA` | Compara las huellas con una ejecución anterior | `--comparar_con data/processed/avance3/ejecucion_...` |
-| `--sin_estadistica` | Omite la estadística descriptiva y las gráficas | `--sin_estadistica` |
-
-Para ver la ayuda en la terminal usa `python src/etl_ecobici.py --help`.
-
-## Paso 5. Leer lo que aparece en la terminal
-
-Por cada mes se imprime una línea `[OK]` con la cuenta del mes:
-
-```
-[OK] viajes_ecobici_2026_09.csv: 1,498,934 leídos = 0 repetidas + 18,209 excluidos + 1,480,725 conservados
-```
-
-Si usaste `--comparar_con`, también aparece:
-
-```
-Reproducibilidad: 9 de 9 meses idénticos
-```
-
-Al final se indica dónde quedaron los resultados:
-
-```
-Salidas en: .../data/processed/avance3/ejecucion_AAAAMMDD_HHMMSS
-```
-
-Si algo no cuadra, el script **se detiene con un error** y no muestra la línea `[OK]` de ese mes. Consulta el paso 8.
-
-## Paso 6. Revisar las salidas
-
-Cada ejecución crea una carpeta nueva con la fecha y la hora, para no borrar las anteriores:
-
-```
-data/processed/avance3/ejecucion_AAAAMMDD_HHMMSS/
-├── listos/              viajes_listos_2026_MM.csv.gz
-├── excluidos/           viajes_excluidos_2026_MM.csv.gz
-├── repetidas/           filas duplicadas retiradas
-├── controles/           controles_2026_MM.csv.gz
-├── estadistica/         tablas CSV, resultados.json y gráficas PNG
-├── conciliacion.csv
-├── huellas_listos.json
-└── bitacora.csv
-```
-
-| Salida | Qué contiene | Valor con los 9 meses |
-|---|---|---|
-| `listos/` | Viajes conservados, integrados con el catálogo (nombre, latitud, longitud y capacidad de cada estación) y con las variables de análisis | 13,706,692 viajes |
-| `excluidos/` | Viajes excluidos. La columna `regla_excluyente` dice qué regla los sacó | 171,286 viajes |
-| `repetidas/` | Copias exactas retiradas antes de aplicar las reglas | 0 en 2026 |
-| `controles/` | Una columna 1/0 por regla y por viaje: indica si el viaje cumple la condición, sin importar el orden. Sirve para ver cuántos viajes caen en más de una regla | Una fila por viaje leído |
-| `conciliacion.csv` | Una fila por mes y una fila `total`: leídos, repetidas, excluidos, conservados, % conservado, excluidos por regla y huella | Ver el paso 7 |
-| `huellas_listos.json` | La huella SHA-256 de los listos de cada mes | Para `--comparar_con` |
-| `bitacora.csv` | Bitácora automática: fecha, archivo, paso, filas antes y después, detalle, responsable, regla, resultado y observaciones | 141 filas en la ejecución completa |
-| `estadistica/` | `m1_estaciones.csv`, `m2_hora.csv`, `m2_dia.csv`, `m3_rutas_top200.csv`, `m4_edad_hora.csv`, `m5_duracion_tipo_dia.csv`, `resultados.json` y las gráficas `fig_*.png` | Se interpretan en la sección 6 del informe |
-
-La bitácora de la última ejecución también se copia a `bitacora/bitacora.csv`.
-
-Los `.csv.gz` se abren directamente con pandas (`pd.read_csv("archivo.csv.gz")`). En Excel primero hay que descomprimirlos con 7-Zip o WinRAR. Los listos pesan unos 600 MB comprimidos, así que conviene abrirlos con pandas y no con Excel.
-
-## Paso 7. Comprobar que los conteos cuadran
-
-El script ya hace estas revisiones y se detiene si fallan. Aun así, conviene verlas a mano para el informe y la exposición.
-
-**1. La cuenta por mes.** En cada fila de `conciliacion.csv` debe cumplirse:
-
-```
-leidos = repetidas + excluidos + conservados
-```
-
-**2. La suma de las reglas.** La suma de las columnas `excl_*` de un mes debe ser igual a su columna `excluidos`. Esto pasa porque cada viaje se cuenta en una sola regla, la primera que cumple.
-
-**3. El total.** La fila `total` de la ejecución completa debe dar:
-
-| leídos | repetidas | excluidos | conservados | % conservado |
+| Etapa | Archivo | Entrada | Salida | Conteo |
 |---|---|---|---|---|
-| 13,877,978 | 0 | 171,286 | 13,706,692 | 98.77 % |
+| Fuente | `data/raw/trips/` | Datos abiertos Ecobici | 9 CSV | 13,877,978 viajes |
+| ETL (Python) | `src/etl_ecobici.py` y `scripts/cleaning_rules.json` | CSV crudos y catálogo | `data/processed/avance3/ejecucion_*/listos/` | 13,706,692 válidos, 171,286 excluidos |
+| Estructura | `sql/01_crear_estructura.sql` | Base `ecobici_bi` vacía | Esquemas `stg`, `nucleo`, `bi` y 8 tablas | 8 tablas |
+| Carga | `src/cargar_bd.py` | Archivos listos | `nucleo.viaje` | 13,706,692 |
+| Modelo estrella | `sql/02_cargar_bi.sql` | `nucleo` | `bi.hecho_viaje` y 4 dimensiones | 13,706,692 |
+| Consultas | `sql/03_consultas_analiticas.sql` | `bi` | Respuestas a las preguntas | 14 consultas |
+| Controles | `sql/04_controles.sql` | `nucleo` y `bi` | Conteos entre etapas y validación SQL contra DAX | 12 consultas |
+| Informe | `powerbi/Ecobici_Dashboard/Ecobici_Dashboard.pbip` | `bi` | 6 páginas, 24 medidas | 13,706,692 |
 
-Excluidos por regla, en el orden en que se aplican:
+La conciliación del ETL por mes está en `data/processed/avance3/ejecucion_20261130_195256/conciliacion.csv` y la de la carga a la base en `data/processed/bd/bitacora_carga.csv`.
 
-| # | Regla | Excluidos |
+## 4. Cómo reproducir todo
+
+Requisitos: Python 3.10 o superior, PostgreSQL 17 con pgAdmin 4 y Power BI Desktop (Windows).
+
+1. **Instalar librerías de Python**
+
+   ```bash
+   pip install -r requirements.txt
+   pip install "psycopg[binary]"
+   ```
+
+2. **Correr el ETL** desde la raíz del repositorio. Tarda unos 7 minutos y crea una carpeta `data/processed/avance3/ejecucion_<fecha_hora>/`. La guía completa está en `docs/avance3/como_ejecutar_etl.md`.
+
+   ```bash
+   python src/etl_ecobici.py
+   ```
+
+3. **Crear la base.** En pgAdmin crear la base `ecobici_bi`, abrir Query Tool y ejecutar `sql/01_crear_estructura.sql`. Al final deben salir 8 tablas.
+
+4. **Cargar los viajes.** Toma la ejecución más reciente del ETL. Pide la contraseña de `postgres` en pantalla (o la toma de la variable `PGPASSWORD`). Tarda más de una hora.
+
+   ```bash
+   python src/cargar_bd.py
+   ```
+
+5. **Llenar el modelo estrella.** En Query Tool ejecutar `sql/02_cargar_bi.sql`. La última consulta muestra los viajes por mes.
+
+6. **Consultas y controles.** Ejecutar `sql/03_consultas_analiticas.sql` y `sql/04_controles.sql`. Los resultados esperados están en `docs/final/indicadores_y_validacion.md`.
+
+7. **Abrir el informe.** Abrir `powerbi/Ecobici_Dashboard/Ecobici_Dashboard.pbip` con Power BI Desktop, dar clic en Inicio > Actualizar y escribir usuario `postgres` y su contraseña (tipo "Base de datos"). Si el servidor no es `localhost` o la base tiene otro nombre: Inicio > Transformar datos > Editar parámetros. Más detalle en `powerbi/Ecobici_Dashboard/LEEME.txt`.
+
+Ningún archivo del repositorio guarda contraseñas.
+
+**Archivos grandes.** Los CSV crudos sí están en `data/raw/trips/`. Los archivos `*.csv.gz` que genera el ETL (listos, excluidos y controles, unos 700 MB por ejecución) no se suben al repositorio (`.gitignore`) porque se regeneran con el paso 2. El informe se entrega como proyecto PBIP (texto) porque un PBIX con 13.7 millones de filas importadas pasa el límite de 100 MB de GitHub; en `powerbi/Ecobici_Dashboard.pdf` está la exportación del informe como respaldo.
+
+## 5. Modelo dimensional
+
+- **Proceso:** préstamo de una bicicleta. **Granularidad:** una fila de `bi.hecho_viaje` es un viaje.
+- **Dimensiones:** `dim_fecha` (fecha de retiro), `dim_hora` (hora de retiro y franja), `dim_estacion` (usada dos veces: retiro y arribo), `dim_perfil` (género, edad y grupo de edad).
+- **Medidas base:** conteo de viajes y `duracion_min`. La bici es dimensión degenerada en el hecho.
+- Todas las relaciones son de uno a muchos de la dimensión al hecho, con filtro en una sola dirección.
+
+Diagrama, tipos, llaves y diccionario completo: `docs/final/diccionario_datos.md`.
+Conexión, pasos de Power Query, relaciones y páginas del informe: `docs/final/power_query_y_modelo.md`.
+
+## 6. Indicadores
+
+Las 24 medidas DAX están en la tabla `_Medidas`. Las principales:
+
+| Indicador | Fórmula | Unidad | Pregunta |
+|---|---|---|---|
+| Viajes | `COUNTROWS('Hecho viaje')` | viajes | Todas |
+| % del total | `DIVIDE([Viajes], CALCULATE([Viajes], ALLSELECTED()))` | % | Principal, Sec. 1 |
+| Viajes por día | `DIVIDE([Viajes], [Días del periodo])` | viajes por día | Sec. 1 |
+| % fin de semana | `DIVIDE([Viajes fin de semana], [Viajes])` | % | Sec. 1 |
+| % hora pico tarde | `DIVIDE([Viajes hora pico tarde], [Viajes])` (16 a 19 h) | % | Sec. 1 |
+| Rutas distintas | `DISTINCTCOUNT('Hecho viaje'[Ruta])` | rutas | Sec. 2 |
+| Duración mediana (min) | `MEDIAN('Hecho viaje'[duracion_min])` | minutos | Sec. 1 y 3 |
+| % viajes de mujeres | `DIVIDE(CALCULATE([Viajes], Perfil[genero] = "F"), [Viajes])` | % | Sec. 3 |
+| % dentro del grupo | `DIVIDE([Viajes], CALCULATE([Viajes], ALLSELECTED(Hora)))` | % | Sec. 3 |
+
+El registro completo (fórmula, unidad, filtros, denominador, control SQL y resultado) está en `docs/final/indicadores_y_validacion.md`.
+
+## 7. Validación
+
+Cada indicador importante tiene una consulta SQL independiente en `sql/04_controles.sql`. Sin filtros, SQL y Power BI dan lo mismo: 13,706,692 viajes, mediana de 11.82 min, 27.79 % de viajes de mujeres, edad promedio de 34.7 años, 7,468 bicis distintas, 20.24 % en fin de semana y 28.47 % de 16 a 19 h. También se comparan un segmento (fin de semana: 2,774,498 viajes, mediana 12.88), una combinación de filtros (fin de semana y noche: 591,740 viajes, mediana 12.40) y una estación (271-272: 93,101 viajes, 21.15 % mujeres). Las pruebas de interacción y las discrepancias que se corrigieron están en el mismo documento.
+
+## 8. Hallazgos
+
+Todos los números son de enero a septiembre de 2026 y se cuentan en viajes, no en personas.
+
+1. **El uso está concentrado en pocas estaciones.** El 10 % de las estaciones (68 de 677) junta el 23.73 % de los viajes. La más usada, CE-271-272 Jesús García - Carlos J. Meneses, tiene 93,101 viajes (unos 340 por día) y es 37.5 veces la menos usada, CE-665 (2,483 viajes). Las estaciones con más viajes están en la zona central (Buenavista, Santa María la Ribera, Reforma, Roma-Condesa y Polanco). De las 10 con menos viajes, 9 tienen códigos del 662 al 707.
+2. **El uso es de traslado laboral.** El 79.76 % de los viajes es de lunes a viernes. El 28.47 % se hace de 16 a 19 h, la hora con más viajes es las 18 h (7.98 %) y hay un segundo pico a las 8 h. En fin de semana desaparecen esos picos y el uso se concentra al mediodía.
+3. **Las rutas están muy repartidas.** Hay 338,165 rutas distintas (pares retiro → arribo); la mediana es de 10 viajes por ruta y unas 43 mil rutas tienen un solo viaje. La ruta más usada es 621 → 618 con 6,055 viajes, y varias de las primeras rutas son de ida y vuelta entre las mismas dos estaciones (621 ↔ 618, 494 ↔ 486).
+4. **El perfil de quien viaja.** El 27.79 % de los viajes los hacen mujeres. La edad promedio es de 34.7 años y la mitad de los viajes (6,859,373) son de personas de 30 a 44 años. Las personas de 18 a 44 años tienen su pico a las 18 h, las de 45 a 59 a las 8 h y las de 60 o más a las 13 h.
+5. **Los viajes son cortos.** La mediana es de 11.82 min y el 90 % dura menos de 29.42 min. En fin de semana son un poco más largos (mediana de 12.88 contra 11.58 entre semana).
+
+## 9. Recomendaciones
+
+Son propuestas para que SEMOVI las evalúe, no decisiones tomadas.
+
+| Hallazgo | Recomendación | Criterio para priorizar | Información que faltaría |
+|---|---|---|---|
+| 1. Concentración | Revisar la capacidad (anclajes) y el rebalanceo de las 68 estaciones con más viajes; revisar las estaciones con menos de 20 viajes por día (consulta C4) antes de abrir más estaciones parecidas | Viajes por día por estación | Capacidad y ocupación de anclajes por hora |
+| 2. Horario | Programar el rebalanceo antes de las 7 h y antes de las 15 h para llegar con bicis y anclajes libres a los picos | % de viajes por hora en cada estación | Disponibilidad de bicis en tiempo real |
+| 3. Rutas | Usar los corredores más usados para priorizar ciclovías o señalización | Viajes por ruta | Trayecto real (sólo sabemos origen y destino) |
+| 4. Perfil | Probar campañas para aumentar la participación de mujeres y de mayores de 45 años, en los horarios en que ya viajan | % de viajes por grupo | Encuestas de motivos de uso |
+
+## 10. Matriz de congruencia
+
+| Pregunta | Usuario y decisión | Indicador y fórmula | Visualización | Resultado validado | Interpretación | Recomendación | Limitación |
+|---|---|---|---|---|---|---|---|
+| Principal | SEMOVI: dónde reforzar la operación | Viajes por estación, % del total | Mapa de estaciones (págs. 2 y 6) | Máx./mín. = 37.5; 10 % de estaciones = 23.73 % | El uso se concentra en la zona central | Revisar capacidad del núcleo y las estaciones con menos de 20 viajes por día | Sin alcaldía, colonia ni datos de población |
+| Sec. 1 | SEMOVI: cuándo rebalancear | Viajes por hora y día, % hora pico tarde | Barras por hora, mapa de calor (pág. 3) | 28.47 % de 16 a 19 h; 79.76 % entre semana | Uso ligado a traslados de trabajo o escuela | Rebalanceo antes de las 7 h y las 15 h | No hay ocupación de anclajes |
+| Sec. 2 | SEMOVI: qué corredores priorizar | Rutas distintas, viajes por ruta | Top 10 y top 20 rutas (pág. 4) | 338,165 rutas; 621 → 618 con 6,055 | Pocas rutas con mucho uso y muchas con muy poco | Estudiar los corredores top | Origen y destino, no el trayecto |
+| Sec. 3 | SEMOVI: a quién dirigir campañas | % viajes de mujeres, % dentro del grupo | Barras por edad y género, distribución horaria (pág. 5) | 27.79 % mujeres; edad promedio 34.7 | Horarios distintos según la edad | Campañas por perfil y horario | Se cuentan viajes, no personas |
+
+## 11. Limitaciones
+
+- No hay ID de usuario: todo se mide en viajes. Una persona que viaja diario pesa más que una que viaja una vez.
+- `alcaldia` y `colonia` están vacías en `dim_estacion`, así que no hay gráficas por alcaldía y no se cruzan los datos con población o nivel socioeconómico. Para completarlo se tendría que unir con datos del INEGI o del catálogo de colonias de la CDMX.
+- Sólo hay nueve meses de un año; no se pueden comparar temporadas entre años ni hablar de tendencia.
+- La ruta es el par origen y destino; no se sabe por dónde circuló la bici.
+- Las reglas de limpieza (por ejemplo, duración máxima de 45 min de lunes a jueves y 60 min de viernes a domingo) son decisiones del equipo y pueden excluir viajes válidos.
+- Que dos cosas pasen juntas (por ejemplo, estación céntrica y muchos viajes) no demuestra que una cause la otra.
+
+## 12. Cambios respecto a los avances anteriores
+
+| Cambio | Motivo | Evidencia |
 |---|---|---|
-| 1 | `arrival_outside_period`: arribo fuera del mes del archivo | 0 |
-| 2 | `temporary_stations`: estación temporal (Copa Mundial 2026) | 1,326 |
-| 3 | `workshop_bikes`: taller de mantenimiento (estación 1000) | 407 |
-| 4 | `missing_age`: sin edad | 440 |
-| 5 | `minor_users`: menor de 18 años | 6,668 |
-| 6 | `over_99_users`: mayor de 99 años | 28 |
-| 7 | `short_trip`: menos de 1 minuto | 1,677 |
-| 8 | `long_trip_weekday`: más de 45 minutos, de lunes a jueves | 110,746 |
-| 9 | `long_trip_weekend`: más de 60 minutos, de viernes a domingo | 49,994 |
-| | **Total** | **171,286** |
+| De 11 a 9 reglas de limpieza | "Género desconocido" y "origen igual a destino" no eran errores de los datos | `scripts/cleaning_rules.json`, `bitacora/bitacora_equipo.md` |
+| Se agregó la base PostgreSQL con tres esquemas | Separar entrada (`stg`), datos validados (`nucleo`) y consumo (`bi`) | `sql/01_crear_estructura.sql` |
+| `dim_fecha` empieza el 31 de diciembre de 2025 | 77 viajes del archivo de enero empezaron ese día y rompían la llave foránea | `sql/02_cargar_bi.sql`, control K7 |
+| Grupos de edad de 18-24 a 65+ | Se definieron al crear `dim_perfil`; el avance 3 usaba cuatro grupos (18-29 a 60+). El informe de Power BI usa los seis de la base | `sql/02_cargar_bi.sql` |
 
-**4. Revisión rápida con Python.** Para comprobarlo con un comando:
+## 13. Organización del repositorio
 
-```bash
-python -c "import pandas as pd; c = pd.read_csv('data/processed/avance3/ejecucion_AAAAMMDD_HHMMSS/conciliacion.csv'); r = [x for x in c if x.startswith('excl_')]; print((c.leidos == c.repetidas + c.excluidos + c.conservados).all(), (c[r].sum(axis=1) == c.excluidos).all())"
-```
-
-Debe imprimir `True True`.
-
-**5. La bitácora.** En `bitacora.csv`, la columna `resultado` dice `Correcto` o `Con observaciones`. `Con observaciones` no es un error: marca avisos que se deben leer. En la ejecución completa son 25 filas, que corresponden a dos tipos de aviso:
-
-- La unión con el catálogo dejó viajes sin estación porque eran del taller (1000) o de estaciones temporales. Las reglas 2 y 3 los excluyen después.
-- Las dos reglas de viaje largo tienen un umbral que falta validar con el área operativa.
-
-Para cada regla, `filas_antes - filas_despues` es el número de viajes que excluyó.
-
-**6. La reproducibilidad.** Si ejecutas dos veces con los mismos datos y usas `--comparar_con`, debe salir `9 de 9 meses idénticos`.
-
-## Paso 8. Errores comunes
-
-| Mensaje | Causa | Solución |
-|---|---|---|
-| `No hay archivos de viajes en data/raw/trips` | Los CSV no están en esa carpeta o tienen otro nombre | Revisa el paso 3. Ejecuta desde la raíz del repositorio. |
-| `el nombre no contiene AAAA_MM` | El archivo se renombró, por ejemplo `septiembre.csv` | Renómbralo a `viajes_ecobici_2026_09.csv`. |
-| `columnas inesperadas [...]` | El CSV tiene columnas distintas a las 9 esperadas | Descarga de nuevo el archivo del portal. No lo abras ni lo guardes en Excel, porque puede cambiar el formato. |
-| `fechas u horas no válidas` | Hay fechas que no siguen `dd/mm/aaaa hh:mm:ss` | Revisa la fuente. Suele pasar cuando Excel reformatea las fechas. |
-| `El catálogo tiene short_name repetidos` | El JSON de estaciones está alterado o es de otra fuente | Descarga de nuevo `station_information.json`. |
-| `Hay viajes conservados sin estación en el catálogo` | Apareció una estación que no está en el catálogo | Actualiza el catálogo, o agrega una regla para esos casos. |
-| `Reglas retiradas en el avance 3 siguen en el archivo` | Se volvieron a poner `unknown_gender` o `same_origin_destination` | Quítalas de `cleaning_rules.json`: el equipo las retiró en el Avance 3. |
-| `los conteos no cuadran` o `La conciliación global no cuadra` | Algo se perdió o se duplicó en el proceso | No uses esas salidas. Revisa la bitácora para ver en qué paso cambió el conteo. |
-| `MemoryError` o la computadora se congela | Falta RAM para los 9 meses | Procesa por partes, por ejemplo `--meses 01 02 03`, luego `--meses 04 05 06`, y así. |
-| `ModuleNotFoundError: No module named 'pandas'` | Faltan las librerías | Repite el paso 2. Si usas un entorno virtual, actívalo antes. |
-
-## Paso 9. Cambiar o probar una regla
-
-Las reglas no están escritas en el código. Están en `scripts/cleaning_rules.json` y se aplican en el orden del archivo. Por ejemplo, para que los viajes largos entre semana se corten en 50 minutos en vez de 45, cambia `"value": 45` por `"value": 50` en la regla `long_trip_weekday`:
-
-```json
-{
-  "id": "long_trip_weekday",
-  "field": "duracion_min",
-  "operator": "gt",
-  "value": 45,
-  "days": [0, 1, 2, 3],
-  "description": "Excluir viajes mayores de 45 minutos de lunes a jueves."
-}
-```
-
-- `field`: la columna que se revisa: `edad`, `duracion_min` o `genero`.
-- `operator`: la comparación. `lt` es menor que, `gt` es mayor que e `is_null` es vacío. También están `outside_period`, `station_pattern` y `station_equals`.
-- `days`: los días de la semana del retiro, de 0 (lunes) a 6 (domingo).
-
-Para probar sin tocar el archivo oficial, copia el archivo a `scripts/reglas_prueba.json`, edita la copia y ejecuta:
-
-```bash
-python src/etl_ecobici.py --meses 09 --reglas scripts/reglas_prueba.json
-```
-
-Si cambias una regla, actualiza también la tabla del informe (`docs/avance3/informe_avance3.md`) y la bitácora del equipo (`bitacora/bitacora_equipo.md`).
-
----
-
-## Organización del repositorio
-
-- `src/`: ETL del Avance 3 (`etl_ecobici.py`).
-- `scripts/`: reglas (`cleaning_rules.json`) y scripts del Avance 2 (limpieza por lotes y filtrado del catálogo).
-- `notebooks/`: notebook del Avance 2.
-- `data/raw/`: datos originales, que no se modifican. `data/processed/`: salidas preparadas.
-- `bitacora/`: `bitacora.csv` (automática) y `bitacora_equipo.md` (tareas y responsables).
-- `docs/`: informes. Avance 3: `docs/avance3/informe_avance3.md`.
-- `presentacion/`: diapositivas de cada avance.
-- `requirements.txt`: librerías de Python necesarias.
+| Carpeta | Contenido |
+|---|---|
+| `data/raw/` | Datos originales, no se modifican |
+| `data/processed/` | Salidas del avance 2, del ETL del avance 3 (`avance3/ejecucion_*`) y bitácora de carga a la base (`bd/`) |
+| `scripts/` | Reglas de limpieza y scripts del avance 2 |
+| `src/` | `etl_ecobici.py` (ETL) y `cargar_bd.py` (carga a PostgreSQL) |
+| `sql/` | `01` estructura, `02` modelo estrella, `03` consultas analíticas, `04` controles y validación |
+| `powerbi/` | Proyecto de Power BI (`Ecobici_Dashboard/`) y PDF del informe |
+| `docs/` | Avances 1, 2 y 3, guía de la base (`bd/`) y documentos finales (`final/`) |
+| `bitacora/` | `bitacora.csv` (automática del ETL) y `bitacora_equipo.md` (tareas y responsables) |
+| `notebooks/` | Notebook del avance 2 |
+| `presentacion/` | Presentaciones de cada avance |
